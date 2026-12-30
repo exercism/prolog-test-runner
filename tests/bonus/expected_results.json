@@ -1,4 +1,26 @@
 {
-  "version": 1,
-  "status": "pass"
+  "version": 2,
+  "status": "pass",
+  "message": null,
+  "tests": [
+    {"name":"all sides are equal","status":"pass","message":null,"test_code":"triangle(2, 2, 2, \"equilateral\")","output":""},
+    {"name":"any side is unequal","status":"pass","message":null,"test_code":"triangle(2, 3, 2, \"equilateral\")","output":""},
+    {"name":"no sides are equal","status":"pass","message":null,"test_code":"triangle(5, 4, 6, \"equilateral\")","output":""},
+    {"name":"all zero sides are not a triangle","status":"pass","message":null,"test_code":"triangle(0, 0, 0, \"equilateral\")","output":""},
+    {"name":"all sides are floats and equal","status":"pass","message":null,"test_code":"triangle(0.5, 0.5, 0.5, \"equilateral\")","output":""},
+    {"name":"last two sides equal","status":"pass","message":null,"test_code":"triangle(3, 4, 4, \"isosceles\")","output":""},
+    {"name":"first two sides equal","status":"pass","message":null,"test_code":"triangle(4, 4, 3, \"isosceles\")","output":""},
+    {"name":"first and last sides equal","status":"pass","message":null,"test_code":"triangle(4, 3, 4, \"isosceles\")","output":""},
+    {"name":"equilateral triangles are also isosceles","status":"pass","message":null,"test_code":"triangle(4, 4, 4, \"isosceles\")","output":""},
+    {"name":"no sides are equal","status":"pass","message":null,"test_code":"triangle(2, 3, 4, \"isosceles\")","output":""},
+    {"name":"first triangle inequality violation","status":"pass","message":null,"test_code":"triangle(1, 1, 3, \"isosceles\")","output":""},
+    {"name":"second triangle inequality violation","status":"pass","message":null,"test_code":"triangle(1, 3, 1, \"isosceles\")","output":""},
+    {"name":"third triangle inequality violation","status":"pass","message":null,"test_code":"triangle(3, 1, 1, \"isosceles\")","output":""},
+    {"name":"sides may be floats","status":"pass","message":null,"test_code":"triangle(0.5, 0.4, 0.5, \"isosceles\")","output":""},
+    {"name":"no sides are equal","status":"pass","message":null,"test_code":"triangle(5, 4, 6, \"scalene\")","output":""},
+    {"name":"all sides are equal","status":"pass","message":null,"test_code":"triangle(4, 4, 4, \"scalene\")","output":""},
+    {"name":"two sides are equal","status":"pass","message":null,"test_code":"triangle(4, 4, 3, \"scalene\")","output":""},
+    {"name":"may not violate triangle inequality","status":"pass","message":null,"test_code":"triangle(7, 3, 2, \"scalene\")","output":""},
+    {"name":"small scalene triangle with floating point values","status":"pass","message":null,"test_code":"triangle(0.5, 0.4, 0.6, \"scalene\")","output":""}
+  ]
 }

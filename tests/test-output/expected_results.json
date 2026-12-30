@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "status": "pass",
+  "message": null,
+  "tests": [
+    {
+      "name": "first output",
+      "status": "pass",
+      "message": null,
+      "test_code": "write(first_output)",
+      "output": "first_output"
+    },
+    {
+      "name": "second output",
+      "status": "pass",
+      "message": null,
+      "test_code": "write(second_output)",
+      "output": "second_output"
+    },
+    {
+      "name": "long output",
+      "status": "pass",
+      "message": null,
+      "test_code": "format('~501s', [x])",
+      "output": "x                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   "
+    }
+  ]
+}

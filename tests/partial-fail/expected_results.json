@@ -1,5 +1,14 @@
 {
-  "version": 1,
+  "version": 2,
   "status": "fail",
-  "message": "% Start unit: leap_tests\n% [1/7] leap_tests:leap_year ........................ passed\n% [2/7] leap_tests:standard_and_odd_year ............ passed\n% [3/7] leap_tests:standard_even_year ............... passed\n% [4/7] leap_tests:standard_nineteeth_century ....... passed\n% [5/7] leap_tests:standard_eighteenth_century ...... passed\n% [6/7] leap_tests:leap_twenty_fourth_century ..... **FAILED\n\u001b[01;31m\u001b[KERROR: [Thread main] /solution/partial_fail_tests.plt:24:\u001b[m\u001b[K\n\u001b[01;31m\u001b[KERROR: [Thread main]     test leap_tests:leap_twenty_fourth_century: failed\u001b[m\u001b[K\n% [7/7] leap_tests:leap_y2k ....................... **FAILED\n\u001b[01;31m\u001b[KERROR: [Thread main] /solution/partial_fail_tests.plt:27:\u001b[m\u001b[K\n\u001b[01;31m\u001b[KERROR: [Thread main]     test leap_tests:leap_y2k: failed\u001b[m\u001b[K\n% End unit leap_tests: **FAILED CPU)\n\u001b[01;31m\u001b[KERROR: [Thread main] 2 tests failed\u001b[m\u001b[K\n\u001b[01;32m\u001b[K% 5 tests passed\u001b[m\u001b[K\n% Test run completed\n\u001b[01;31m\u001b[KERROR: [Thread main] -g run_tests,halt: false\u001b[m\u001b[K"
+  "message": null,
+  "tests": [
+    {"name":"leap year","status":"pass","message":null,"test_code":"leap(1996)","output":""},
+    {"name":"standard and odd year","status":"pass","message":null,"test_code":"not(leap(1997))","output":""},
+    {"name":"standard even year","status":"pass","message":null,"test_code":"not(leap(1998))","output":""},
+    {"name":"standard nineteeth century","status":"pass","message":null,"test_code":"not(leap(1900))","output":""},
+    {"name":"standard eighteenth century","status":"pass","message":null,"test_code":"not(leap(1800))","output":""},
+    {"name":"leap twenty fourth century","status":"fail","message":"The test goal failed.","test_code":"leap(2400)","output":""},
+    {"name":"leap y2k","status":"fail","message":"The test goal failed.","test_code":"leap(2000)","output":""}
+  ]
 }
