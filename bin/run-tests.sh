@@ -1,4 +1,4 @@
-#! /bin/sh
+#!/usr/bin/env bash
 
 # Synopsis:
 # Test the test runner by running it against a predefined set of solutions 
@@ -27,17 +27,8 @@ for test_dir in tests/*; do
         -e "s~${test_dir_path}~/solution~g" \
         -e "s/\s*(\s*in\s*)?\(?[0-9]\.[0-9]+ (cpu|sec cpu|sec|seconds|)\)?//g" \
         "${results_file_path}"
-    jq -cS . "${results_file_path}" > "${results_file_path}.tmp"
-    jq -cS . "${expected_results_file_path}" > "${expected_results_file_path}.tmp"
-
     echo "${test_dir_name}: comparing results.json to expected_results.json"
-    diff "${results_file_path}.tmp" "${expected_results_file_path}.tmp"
-    diff_status=$?
-    rm -f "${results_file_path}.tmp" "${expected_results_file_path}.tmp"
-
-    if [ "${diff_status}" -ne 0 ]; then
-        exit_code=1
-    fi
+    diff <(jq -S . "${expected_results_file_path}") <(jq -S . "${results_file_path}") || exit_code=1
 done
 
 exit ${exit_code}

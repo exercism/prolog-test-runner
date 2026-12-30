@@ -5,7 +5,7 @@ usage() {
     echo "usage: $0 /path/to/prolog-track [practice-slug]" >&2
 }
 
-if [[ "$#" -lt 1 || "$#" -gt 2 ]]; then
+if (( $# < 1 || $# > 2 )); then
     usage
     exit 2
 fi
@@ -42,10 +42,16 @@ if [[ -n "${requested_slug}" ]]; then
     fi
     slugs=("${requested_slug}")
 else
-    mapfile -t slugs < <(find "${practice_dir}" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+    mapfile -t slugs < <(
+        jq -r '
+            .exercises.practice[]
+            | select((.status // "") != "wip" and (.status // "") != "deprecated")
+            | .slug
+        ' "${track_dir}/config.json"
+    )
 fi
 
-if [[ "${#slugs[@]}" -eq 0 ]]; then
+if (( ${#slugs[@]} == 0 )); then
     echo "no practice exercises found under ${practice_dir}" >&2
     exit 2
 fi
@@ -66,23 +72,23 @@ for slug in "${slugs[@]}"; do
 
     if [[ ! -f "${config_file}" ]]; then
         echo "${slug}: missing .meta/config.json" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
 
     if ! solution_path="$(read_single_path "${config_file}" solution)"; then
         echo "${slug}: invalid files.solution in .meta/config.json" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
     if ! test_path="$(read_single_path "${config_file}" test)"; then
         echo "${slug}: invalid files.test in .meta/config.json" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
     if ! example_path="$(read_single_path "${config_file}" example)"; then
         echo "${slug}: invalid files.example in .meta/config.json" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
 
@@ -92,13 +98,13 @@ for slug in "${slugs[@]}"; do
         echo "${slug}: configured solution/test paths do not match the native runner's expected names" >&2
         echo "  solution: ${solution_path}; expected: ${expected_solution}" >&2
         echo "  tests: ${test_path}; expected: ${expected_tests}" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
 
     if [[ ! -f "${exercise_dir}/${solution_path}" || ! -f "${exercise_dir}/${test_path}" || ! -f "${exercise_dir}/${example_path}" ]]; then
         echo "${slug}: missing configured solution, test, or canonical example file" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
 
@@ -106,7 +112,7 @@ for slug in "${slugs[@]}"; do
     mkdir -p "${input_dir}"
     if ! cp -R "${exercise_dir}/." "${input_dir}/" || ! cp "${exercise_dir}/${example_path}" "${input_dir}/${solution_path}"; then
         echo "${slug}: could not stage canonical example and exercise files" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
 
@@ -115,7 +121,7 @@ for slug in "${slugs[@]}"; do
     results_file="${output_dir}/results.json"
     if [[ ! -f "${results_file}" ]]; then
         echo "${slug}: runner did not write results.json (exit ${runner_exit})" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
     if ! jq -e '
@@ -124,7 +130,7 @@ for slug in "${slugs[@]}"; do
         and (if .status == "pass" or .status == "fail" then (.tests | type) == "array" else true end)
     ' "${results_file}" >/dev/null; then
         echo "${slug}: runner produced invalid v2 results.json" >&2
-        failed=$((failed + 1))
+        (( ++failed ))
         continue
     fi
 
@@ -133,7 +139,7 @@ for slug in "${slugs[@]}"; do
     tests_passed="$(jq -r '(.tests // []) | all(.[]; .status == "pass")' "${results_file}")"
     if [[ "${runner_exit}" -eq 0 && "${status}" == "pass" && "${test_count}" -gt 0 && "${tests_passed}" == "true" ]]; then
         echo "${slug}: pass (${test_count} tests)"
-        passed=$((passed + 1))
+        (( ++passed ))
         continue
     fi
 
@@ -148,10 +154,8 @@ for slug in "${slugs[@]}"; do
             | "  " + .name + " [" + .status + "]: " + (.message // "No test message")
         end
     ' "${results_file}" >&2
-    failed=$((failed + 1))
+    (( ++failed ))
 done
 
 echo "Practice sweep: ${passed} passed, ${failed} failed, ${#slugs[@]} total"
-if [[ "${failed}" -gt 0 ]]; then
-    exit 1
-fi
+exit "${failed}"
