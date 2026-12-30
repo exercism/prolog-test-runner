@@ -1,3 +1,18 @@
+% Build the Exercism v2 results object for the server-side Prolog runner.
+% The previous shell runner inferred one suite-level status from SWI-Prolog's
+% exit code and returned its formatted transcript as one message; it could
+% not report individual test results, test code, or test-scoped user output.
+%
+% Flow:
+% 1. main/0 loads the solution and PLUnit file and discovers tests in source order.
+% 2. PLUnit message hooks record outcomes keyed by unit/test name and capture
+%    stdout/stderr during each test.
+% 3. test_result/2 combines each outcome with its test clause and captured output;
+%    aggregate_status/3 maps the results to the v2 top-level status.
+% 4. write_results/2 serializes the complete result object to results.json.
+%
+% bin/run.sh remains the process launcher and passes the input/output paths;
+% this file owns structured test collection and v2 result serialization.
 :- use_module(library(http/json)).
 :- use_module(library(memfile)).
 :- use_module(library(apply), [include/3, maplist/3]).
