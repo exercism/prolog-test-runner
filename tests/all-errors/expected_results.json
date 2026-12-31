@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "status": "error",
+  "message": "All tests errored.",
+  "tests": [
+    {"name":"first error","status":"error","message":"first_error","test_code":"throw(first_error)","output":""},
+    {"name":"second error","status":"error","message":"second_error","test_code":"throw(second_error)","output":""}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "status": "fail",
+  "message": null,
+  "tests": [
+    {"name":"passing case","status":"pass","message":null,"test_code":"true","output":""},
+    {"name":"errored case","status":"error","message":"mixed_error","test_code":"throw(mixed_error)","output":""}
+  ]
+}

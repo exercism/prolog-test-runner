@@ -34,21 +34,14 @@ mkdir -p "${output_dir}"
 
 echo "${slug}: testing..."
 
-# Run the tests for the provided implementation file and redirect stdout and
-# stderr to capture it
-test_output=$(swipl -f "${implementation_file}" -s "${tests_file}" -g run_tests,halt -t 'halt(1)' -- --all 2>&1)
-
-# Write the results.json file based on the exit code of the command that was 
-# just executed that tested the implementation file
-if [ $? -eq 0 ]; then
-    jq -n '{version: 1, status: "pass"}' > ${results_file}
-else
-    # Manually add colors to the output to help scanning the output for errors
-    colorized_test_output=$(echo "$test_output" \
-         | GREP_COLORS='mt=01;31' grep --color=always -E -e '^(ERROR:.*|.*failed)$|$' \
-         | GREP_COLORS='mt=01;32' grep --color=always -E -e '^.*passed$|$')
-
-    jq -n --arg output "${colorized_test_output}" '{version: 1, status: "fail", message: $output}' > ${results_file}
+# Keep --all in argv for the exercise's pending-test helper, while loading
+# both source files inside the structured runner.
+if ! RUN_IMPLEMENTATION_FILE="${implementation_file}" \
+     RUN_TESTS_FILE="${tests_file}" \
+     RUN_RESULTS_FILE="${results_file}" \
+     swipl -q -s "$(dirname "$0")/runner.pl" -g main -t halt -- --all; then
+    jq -n '{version: 2, status: "error", message: "The Prolog runner could not start."}' > "${results_file}"
+    exit 1
 fi
 
 echo "${slug}: done"
