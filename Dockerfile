@@ -1,4 +1,4 @@
-FROM swipl:10.1.21
+FROM swipl:11.1.2
 
 RUN apt-get update && \
     apt-get install -y jq && \
